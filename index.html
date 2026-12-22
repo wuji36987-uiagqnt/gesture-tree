@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' data: blob:; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; object-src 'none'; base-uri 'none'" />
+  <meta name="theme-color" content="#060a14" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%232da777' d='M16 1L2 28H30Z'/%3E%3Ccircle cx='16' cy='5' r='4' fill='gold'/%3E%3C/svg%3E" />
+  <title>隔空手势 3D 圣诞树</title>
+  <script type="module" crossorigin src="./assets/index-p2PtX4Ln.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-B43KS7l2.css">
+</head>
+<body>
+  <div id="scene-root"></div>
+
+  <!-- Top HUD -->
+  <header class="hud-top">
+    <div class="hud-left">
+      <div class="glass-pill status-pill">
+        <span id="status-dot" class="dot"></span>
+        <span id="gesture-label">等待开启摄像头…</span>
+      </div>
+      <div class="glass-pill theme-pill">
+        <span>灯效：</span>
+        <strong id="theme-label">暖金圣诞</strong>
+      </div>
+    </div>
+
+    <div class="hud-actions">
+      <button id="btn-enable-cam" class="glass-btn highlight-btn hidden" type="button" title="开启摄像头隔空手势">📷 开启手势控制</button>
+      <button id="btn-stop" class="glass-btn hidden" type="button">关闭摄像头</button>
+      <button id="btn-share" class="glass-btn" type="button">分享</button>
+      <button id="btn-sound" class="glass-btn" type="button" title="音效开关">🔔 音效: 开</button>
+      <button id="btn-cam-pip" class="glass-btn hidden" type="button" title="显示/隐藏摄像头小窗">📷 画面: 开</button>
+      <button id="btn-diag" class="glass-btn" type="button" title="显示/隐藏状态与日志">📊 诊断: 开</button>
+      <button id="btn-theme" class="glass-btn" type="button" title="切换灯效">✨ 换灯效</button>
+      <button id="btn-fullscreen" class="glass-btn" type="button" title="全屏">⛶ 全屏</button>
+    </div>
+  </header>
+
+  <!-- Live Camera / FPS / Landmarks / Error Diagnostics Panel -->
+  <aside id="diag-panel" class="diag-panel" aria-label="运行状态与错误日志">
+    <div class="diag-grid">
+      <div><span>摄像头：</span><strong id="diag-cam">未启动</strong></div>
+      <div><span>帧率：</span><strong id="diag-fps">渲染 0 / 识别 0 fps</strong></div>
+      <div><span>关键点：</span><strong id="diag-landmarks">0 / 21 (CPU/GPU待命)</strong></div>
+    </div>
+    <div id="diag-logs" class="diag-logs"></div>
+  </aside>
+
+  <!-- Center Blessing Toast (triggered by Pinch 🤏) -->
+  <div id="blessing-card" class="blessing-card hidden" aria-live="polite">
+    <div class="blessing-tag">🎁 隔空抓取圣诞祝福</div>
+    <p id="blessing-text" class="blessing-text"></p>
+  </div>
+
+  <!-- Bottom Gesture Guide -->
+  <footer class="gesture-bar">
+    <button type="button" class="gesture-chip" data-gesture="fist"><span class="emoji">✊</span><span>握拳聚拢</span></button>
+    <button type="button" class="gesture-chip" data-gesture="open"><span class="emoji">🖐️</span><span>张手散开</span></button>
+    <button type="button" class="gesture-chip" data-gesture="move"><span class="emoji">👋</span><span>挥手旋转</span></button>
+    <button type="button" class="gesture-chip" data-gesture="pinch"><span class="emoji">🤏</span><span>捏合拆祝福</span></button>
+    <button type="button" class="gesture-chip" data-gesture="victory"><span class="emoji">✌️</span><span>比耶换灯效</span></button>
+    <button type="button" class="gesture-chip" data-gesture="point"><span class="emoji">☝️</span><span>指天放烟花</span></button>
+  </footer>
+
+  <!-- Bottom-right PiP Webcam + Hand Skeleton -->
+  <div id="pip-wrap" class="pip-wrap hidden">
+    <video id="webcam" autoplay playsinline webkit-playsinline muted disablepictureinpicture disableremoteplayback controlslist="nofullscreen noremoteplayback"></video>
+    <canvas id="hand-overlay"></canvas>
+    <div id="pip-caption" class="pip-caption">手势追踪预览</div>
+  </div>
+
+  <!-- Launch / Permission Overlay -->
+  <div id="start-overlay" class="start-overlay">
+    <div class="start-card">
+      <div class="start-badge">✦  圣诞快乐  ✦</div>
+      <h1>隔空手势交互圣诞树</h1>
+      <p class="start-desc">
+        滑动旋转圣诞树，轻点屏幕放烟花。也可以开启摄像头，用手势控制。
+      </p>
+      <ul class="start-list">
+        <li><span>✊ 握拳</span> 粒子聚拢成璀璨圣诞树</li>
+        <li><span>🖐️ 张开手掌</span> 散开化作漫天星云</li>
+        <li><span>👋 左右移动手掌</span> 360° 隔空旋转视角</li>
+        <li><span>🤏 食指拇指捏合</span> 抓取树上挂饰并拆开祝福</li>
+        <li><span>✌️ 比耶 / ☝️ 指天</span> 切换灯效配色 / 燃放烟花</li>
+      </ul>
+      <p id="cam-error" class="cam-error hidden"></p>
+      <div class="start-actions">
+        <button id="btn-start-cam" class="primary-btn" type="button">📷 开启摄像头体验</button>
+        <button id="btn-demo-mode" class="secondary-btn" type="button">直接触控体验</button>
+      </div>
+      <p class="privacy-note">🔒 摄像头画面仅在本地浏览器实时识别，不会上传任何数据。</p>
+    </div>
+  </div>
+
+  <dialog id="share">
+    <form method="dialog"><button class="glass-btn" aria-label="关闭分享">关闭</button></form>
+    <h2>分享圣诞树</h2>
+    <canvas aria-label="扫码打开圣诞树"></canvas>
+    <p></p>
+    <input readonly aria-label="分享链接" />
+    <button id="send" class="primary-btn">分享链接</button>
+  </dialog>
+</body>
+</html>
