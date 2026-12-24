@@ -6,9 +6,9 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' data: blob:; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; object-src 'none'; base-uri 'none'" />
   <meta name="theme-color" content="#060a14" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%232da777' d='M16 1L2 28H30Z'/%3E%3Ccircle cx='16' cy='5' r='4' fill='gold'/%3E%3C/svg%3E" />
-  <title>隔空手势 3D 圣诞树</title>
-  <script type="module" crossorigin src="./assets/index-D3GYS7ST.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-B43KS7l2.css">
+  <title>隔空手势 3D 圣诞树</title>
+  <script type="module" crossorigin src="./assets/index-Dp4mJNAQ.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-Cv0QJZkJ.css">
 </head>
 <body>
   <div id="scene-root"></div>
@@ -26,20 +26,11 @@
       </div>
     </div>
 
-    <div class="hud-actions">
-      <button id="btn-enable-cam" class="glass-btn highlight-btn hidden" type="button" title="开启摄像头隔空手势">📷 开启手势控制</button>
-      <button id="btn-stop" class="glass-btn hidden" type="button">关闭摄像头</button>
-      <button id="btn-share" class="glass-btn" type="button">分享</button>
-      <button id="btn-sound" class="glass-btn" type="button" title="音效开关">🔔 音效: 开</button>
-      <button id="btn-cam-pip" class="glass-btn hidden" type="button" title="显示/隐藏摄像头小窗">📷 画面: 开</button>
-      <button id="btn-diag" class="glass-btn" type="button" title="显示/隐藏状态与日志">📊 诊断: 开</button>
-      <button id="btn-theme" class="glass-btn" type="button" title="切换灯效">✨ 换灯效</button>
-      <button id="btn-fullscreen" class="glass-btn" type="button" title="全屏">⛶ 全屏</button>
-    </div>
+
   </header>
 
   <!-- Live Camera / FPS / Landmarks / Error Diagnostics Panel -->
-  <aside id="diag-panel" class="diag-panel" aria-label="运行状态与错误日志">
+  <aside id="diag-panel" class="diag-panel hidden" aria-label="运行状态与错误日志">
     <div class="diag-grid">
       <div><span>摄像头：</span><strong id="diag-cam">未启动</strong></div>
       <div><span>帧率：</span><strong id="diag-fps">渲染 0 / 识别 0 fps</strong></div>
@@ -55,14 +46,39 @@
   </div>
 
   <!-- Bottom Gesture Guide -->
-  <footer class="gesture-bar">
+  <button id="menu" aria-expanded="false" aria-controls="panel">✧ 控制台</button>
+  <aside id="panel" hidden aria-label="圣诞树控制台">
+    <nav><button>手势</button><button>魔法</button><button>主题</button><button>环境</button><button>设置</button></nav>
+    <section>
+        <footer class="gesture-bar">
     <button type="button" class="gesture-chip" data-gesture="fist"><span class="emoji">✊</span><span>握拳聚拢</span></button>
     <button type="button" class="gesture-chip" data-gesture="open"><span class="emoji">🖐️</span><span>张手散开</span></button>
-    <button type="button" class="gesture-chip" data-gesture="move"><span class="emoji">👋</span><span>挥手旋转</span></button>
-    <button type="button" class="gesture-chip" data-gesture="pinch"><span class="emoji">🤏</span><span>捏合拆祝福</span></button>
+    <button type="button" class="gesture-chip" data-gesture="move"><span class="emoji">👋</span><span>移动旋转</span></button>
+    <button type="button" class="gesture-chip" data-gesture="pinch"><span class="emoji">🤏</span><span>捏合抓取</span></button>
     <button type="button" class="gesture-chip" data-gesture="victory"><span class="emoji">✌️</span><span>比耶换灯效</span></button>
     <button type="button" class="gesture-chip" data-gesture="point"><span class="emoji">☝️</span><span>指天放烟花</span></button>
-  </footer>
+    <button class="gesture-chip" data-gesture="wave">👋 横挥换色</button>
+      <button class="gesture-chip" data-gesture="heart">❤️ 双手比心</button>
+    </footer>
+      <small>轻点也能体验 · 比心时食指相接，拇指在下方相接</small>
+    </section>
+    <section hidden><button data-cast="point">星光烟花</button><button data-cast="pinch">抓取祝福</button><button data-cast="heart">心愿绽放</button><button data-cast="open">星云散开</button></section>
+    <section hidden id="themes"><button id="btn-theme" class="glass-btn" type="button" title="切换灯效">✨ 换灯效</button></section>
+    <section hidden><button id="snow" aria-pressed="true">飘雪</button><button data-cast="move">切换转速</button></section>
+    <section hidden id="settings">
+          <div class="hud-actions">
+      <button id="btn-enable-cam" class="glass-btn highlight-btn hidden" type="button" title="开启摄像头隔空手势">📷 开启手势控制</button>
+      <button id="btn-stop" class="glass-btn hidden" type="button">关闭摄像头</button>
+      <button id="btn-share" class="glass-btn" type="button">分享</button>
+      <button id="btn-sound" class="glass-btn" type="button" title="音效开关">🔔 音效: 开</button>
+      <button id="btn-cam-pip" class="glass-btn hidden" type="button" title="显示/隐藏摄像头小窗">📷 画面: 开</button>
+      <button hidden id="btn-diag" class="glass-btn" type="button" title="显示/隐藏状态与日志">📊 诊断: 开</button>
+      <button id="btn-fullscreen" class="glass-btn" type="button" title="全屏">⛶ 全屏</button>
+    </div>
+      <label>画质 <select id="quality"><option value="auto">自动</option><option value="low">流畅</option><option value="medium">均衡</option><option value="high">高清</option></select></label>
+      <small>画面仅在本地识别，隐藏预览仍可使用手势。</small>
+    </section>
+  </aside>
 
   <!-- Bottom-right PiP Webcam + Hand Skeleton -->
   <div id="pip-wrap" class="pip-wrap hidden">
@@ -72,7 +88,7 @@
   </div>
 
   <!-- Launch / Permission Overlay -->
-  <div id="start-overlay" class="start-overlay">
+  <div id="start-overlay" class="start-overlay hidden">
     <div class="start-card">
       <div class="start-badge">✦  圣诞快乐  ✦</div>
       <h1>隔空手势交互圣诞树</h1>
@@ -102,6 +118,6 @@
     <p></p>
     <input readonly aria-label="分享链接" />
     <button id="send" class="primary-btn">分享链接</button>
-  </dialog>
+  </dialog>
 </body>
 </html>
