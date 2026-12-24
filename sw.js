@@ -1,4 +1,4 @@
-const prefix="tree-shell:"+self.registration.scope+":", version=prefix+"3e1d0ae4f358531e", files=["index.html","assets/browser-CPxApzGj.js","assets/index-Cv0QJZkJ.css","assets/index-Dp4mJNAQ.js","wasm/vision_wasm_internal.js","wasm/vision_wasm_module_internal.js"];
+const prefix="tree-shell:"+self.registration.scope+":", version=prefix+"b515202b0f21f7c6", files=["index.html","assets/browser-DjaJRwrU.js","assets/index-CFQly7yq.js","assets/index-Cv0QJZkJ.css","wasm/vision_wasm_internal.js","wasm/vision_wasm_module_internal.js"];
 const url = path => new URL(path, self.registration.scope).href;
 const shell = files.map(url);
 self.oninstall = e => e.waitUntil(caches.open(version).then(c => c.addAll(shell)));
